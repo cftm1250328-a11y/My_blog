@@ -1,0 +1,6 @@
+{
+  // 記事の Markdown に画像を貼り付け／ドロップしたら、記事フォルダの images/ に保存する
+  "markdown.copyFiles.destination": {
+    "content/posts/**/*.md": "images/"
+  }
+}
