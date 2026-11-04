@@ -4,7 +4,7 @@
  */
 
 export const siteConfig = {
-  name: "my-blog",
+  name: "まるぶろぐ。",
   /** <meta name="description"> と OGP に使う短い説明 */
   description: "日々の学びや気づきを書き留めるブログです。",
   /** ホームのヒーロー部分に表示する紹介文（段落ごとに配列で） */
