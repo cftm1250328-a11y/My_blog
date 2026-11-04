@@ -12,7 +12,8 @@
   7. スマホ対応について
   8. 見た目（色・フォント）を変える
   9. パッケージのバージョンについて
- 10. 困ったとき
+ 10. コミットとプッシュ（Git / GitHub）
+ 11. 困ったとき
 
 
 ----------------------------------------------------------------
@@ -45,6 +46,7 @@
 
   components/              部品
     container.tsx          ページ幅と左右の余白をそろえる枠
+    box.tsx                文章のまとまりを囲む枠（黒線・白地）
     site-header.tsx        ヘッダー
     site-footer.tsx        フッター
     markdown.tsx           Markdown を HTML にして表示
@@ -204,18 +206,29 @@
 ----------------------------------------------------------------
 
   app/globals.css の :root にある色を変える。
-  ダークモード用の色は @media (prefers-color-scheme: dark) の中。
-  （OS のダークモード設定に合わせて自動で切り替わる）
+  ダークモードは使わない設定（OS が暗い表示でも、常に明るい表示）。
 
-    --background  背景
+    --background  ページの背景
     --foreground  文字
     --muted       薄い文字（説明文など）
     --surface     薄い背景（ホバー時など）
-    --border      枠線
+    --border      細い枠線（カテゴリのカードなど）
     --accent      強調色（リンク・ホバー）
+    --box         文章を囲む枠の中の色（白）
+    --box-border  文章を囲む枠の線の色（黒）
 
   クラスでは bg-background / text-muted / border-border / text-accent
   のように使える。
+
+  ■ 文章を囲む枠（黒い枠線・中が白・四角）
+    components/box.tsx の <Box> を使う。
+    枠の太さ（border-2）や内側の余白（p-6 sm:p-8）はここで変える。
+    新しいページでも、文章のまとまりを <Box> で囲めば同じ見た目になる。
+
+      <Box>
+        <h2>見出し</h2>
+        <p>本文</p>
+      </Box>
 
   フォント: 英数字は Geist、日本語は OS の日本語フォント
             （ヒラギノ / Noto Sans JP / 游ゴシック / メイリオ）。
@@ -247,7 +260,96 @@
 
 
 ----------------------------------------------------------------
-10. 困ったとき
+10. コミットとプッシュ（Git / GitHub）
+----------------------------------------------------------------
+
+  用語
+    コミット   変更を「セーブポイント」として手元に記録すること
+    プッシュ   手元のコミットを GitHub に送ること
+    ブランチ   作業用の枝分かれ。main が本線
+    マージ     ブランチの変更を別のブランチ（main など）に取り込むこと
+
+  GitHub のリポジトリ:
+    https://github.com/cftm1250328-a11y/My_blog
+
+  ■ いつもの流れ（main に直接コミットする場合）
+
+    (1) 何が変わったか確認する
+          git status            変更されたファイルの一覧
+          git diff              変更の中身
+
+    (2) コミットする前にビルドが通るか確認する（おすすめ）
+          npm run build
+
+    (3) コミットする変更を選ぶ
+          git add -A            すべての変更をまとめて選ぶ
+          git add ファイル名     特定のファイルだけ選ぶ
+
+    (4) コミットする
+          git commit -m "記事「〇〇」を追加"
+          メッセージは「何をしたか」が後から分かるように書く
+
+    (5) GitHub にプッシュする
+          git push
+
+    (6) 確認する
+          git log --oneline -5  最近のコミット5件
+          git status            "up to date with 'origin/main'" と出ればOK
+
+  ■ ブランチを分けて作業する場合
+    大きな変更を試すとき（デザインの作り直し、パッケージの大きな更新など）は、
+    ブランチを分けておくと、うまくいかなくても main を壊さずに済む。
+
+    (1) ブランチを作って移動する
+          git checkout -b feature/作業の名前
+          例: git checkout -b feature/new-design
+
+    (2) いつもどおりコミットする（上の (1)〜(4)）
+
+    (3) ブランチを GitHub にプッシュする（初回だけ -u を付ける）
+          git push -u origin feature/new-design
+          2回目以降は git push だけでよい
+
+    (4) 終わったら main に取り込む
+          git checkout main
+          git merge feature/new-design
+          git push
+
+    (5) いらなくなったブランチを削除する
+          git branch -d feature/new-design               手元から削除
+          git push origin --delete feature/new-design    GitHub から削除
+
+    ※ GitHub 上で変更を見比べてから取り込みたい場合は、(4) の代わりに
+      GitHub でプルリクエスト（Pull Request）を作って Merge ボタンを押す。
+      そのあと手元で git checkout main → git pull で最新にする。
+
+  ■ 別のパソコンや GitHub 上で変更した場合
+    先に GitHub の最新を手元に取り込んでから作業する。
+          git pull
+
+  ■ よく使う確認コマンド
+          git status            今の状態（どのブランチか、未コミットの変更）
+          git branch -a         ブランチの一覧（remotes/ は GitHub 側）
+          git log --oneline     コミットの履歴
+
+  ■ 取り消したいとき
+          git restore ファイル名      コミット前の変更を元に戻す（※消えた内容は戻せない）
+          git restore --staged ファイル名
+                                     git add を取り消す（変更そのものは残る）
+          git commit --amend -m "新しいメッセージ"
+                                     直前のコミットのメッセージを直す
+                                     （プッシュ前だけにする）
+
+  ■ 注意
+    ・パスワードや API キーなどはコミットしない。
+      .env.local などのファイルに書けば .gitignore で除外される。
+    ・node_modules/ と .next/ は .gitignore で除外済み（コミットされない）。
+    ・Windows では「LF will be replaced by CRLF」という警告が出ることがあるが、
+      改行コードの話なので気にしなくてよい。
+
+
+----------------------------------------------------------------
+11. 困ったとき
 ----------------------------------------------------------------
 
   ・記事が表示されない

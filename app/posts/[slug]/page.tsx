@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Box } from "@/components/box";
 import { Container } from "@/components/container";
 import { Markdown } from "@/components/markdown";
 import { PostMeta } from "@/components/post-meta";
@@ -25,8 +26,8 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound();
 
   return (
-    <Container className="py-12 lg:py-16">
-      <article className="mx-auto max-w-3xl">
+    <Container className="py-10 lg:py-16">
+      <Box as="article" className="mx-auto max-w-3xl lg:p-12">
         <header className="border-b border-border pb-8">
           <h1 className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl">
             {post.title}
@@ -35,10 +36,10 @@ export default async function PostPage({ params }: Props) {
             <PostMeta post={post} />
           </div>
         </header>
-        <div className="prose prose-zinc mt-10 max-w-none dark:prose-invert prose-a:text-accent prose-img:my-8">
+        <div className="prose prose-zinc mt-10 max-w-none prose-a:text-accent prose-img:my-8">
           <Markdown slug={post.slug} content={post.content} />
         </div>
-      </article>
+      </Box>
     </Container>
   );
 }
